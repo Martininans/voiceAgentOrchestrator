@@ -1,692 +1,261 @@
 # Voice Agent Orchestrator
+## Enterprise AI-Powered Voice Communication Platform
 
-A comprehensive, production-ready voice agent system with multi-provider support, real-time orchestration, and scalable architecture.
+[![CI/CD Pipeline](https://github.com/your-company/voice-agent-orchestrator/workflows/Production%20CI/CD%20Pipeline/badge.svg)](https://github.com/your-company/voice-agent-orchestrator/actions)
+[![Security Scan](https://github.com/your-company/voice-agent-orchestrator/workflows/Security%20Scan/badge.svg)](https://github.com/your-company/voice-agent-orchestrator/security)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## 📋 Table of Contents
+### 🎯 Overview
 
-- [Overview](#overview)
-- [Architecture](#architecture)
-- [Features](#features)
-- [Quick Start](#quick-start)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Voice Providers](#voice-providers)
-- [API Documentation](#api-documentation)
-- [Deployment](#deployment)
-- [Development](#development)
-- [Testing](#testing)
-- [Monitoring & Logging](#monitoring--logging)
-- [Security](#security)
-- [Troubleshooting](#troubleshooting)
-- [Contributing](#contributing)
-- [License](#license)
+The Voice Agent Orchestrator is a **production-grade, enterprise-ready platform** that enables AI-powered voice communication across multiple channels and providers. Built with **Node.js** and **Python**, it provides real-time voice processing, intelligent conversation management, and seamless integration with leading voice providers.
 
-## 🎯 Overview
+### ✨ Key Features
 
-Voice Agent Orchestrator is a sophisticated system that enables intelligent voice interactions through multiple voice providers. It consists of two main components:
+- **🔊 Multi-Provider Voice Support**: Twilio, Vonage, AWS Connect, Exotel, and more
+- **🤖 AI-Powered Conversations**: LangChain integration with OpenAI/Azure OpenAI
+- **⚡ Real-Time Processing**: WebSocket-based audio streaming and processing
+- **🏗️ Microservices Architecture**: Scalable Node.js + Python backend
+- **☁️ Cloud-Native**: Full Azure integration with Container Apps
+- **🔒 Enterprise Security**: Microsoft Entra External ID authentication
+- **📊 Production Monitoring**: Application Insights and comprehensive logging
+- **🚀 CI/CD Pipeline**: Automated testing, security scanning, and deployment
 
-- **Node.js Realtime Backend**: Handles real-time voice communication, WebSocket connections, and voice provider integrations
-- **Python Orchestrator Backend**: Manages AI agents, conversation flow, and intelligent response generation
-
-The system supports multiple voice providers (Twilio, Vonage, AWS Connect, Generic HTTP) with runtime switching capabilities, making it highly flexible and vendor-agnostic.
-
-## 🏗️ Architecture
+### 🏗️ Architecture
 
 ```
-┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   Voice Client  │    │  Node.js Backend │    │ Python Backend  │
-│   (Phone/Web)   │◄──►│  (Realtime)      │◄──►│  (Orchestrator) │
-└─────────────────┘    └──────────────────┘    └─────────────────┘
-                              │                        │
-                              ▼                        ▼
-                       ┌─────────────────┐    ┌─────────────────┐
-                       │   Supabase DB   │    │   ChromaDB      │
-                       │   (PostgreSQL)  │    │   (Vector DB)   │
-                       └─────────────────┘    └─────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                    Voice Agent Orchestrator                     │
+├─────────────────────────────────────────────────────────────────┤
+│ 🌐 Application Gateway (WAF, SSL, Load Balancing)             │
+│ 🔒 Microsoft Entra External ID (Customer Authentication)      │
+├─────────────────────────────────────────────────────────────────┤
+│ 🐳 Azure Container Apps Environment                           │
+│   ├── voice-node (Node.js Realtime Service)                   │
+│   └── voice-python (Python AI Orchestrator)                  │
+├─────────────────────────────────────────────────────────────────┤
+│ 🗄️ Azure Database PostgreSQL (Flexible Server, HA)           │
+│ 🗂️ Azure Storage Account (Premium Performance)               │
+│ ⚡ Azure Cache for Redis (Premium, Clustering)                 │
+│ 🔐 Azure Key Vault (Secrets Management)                        │
+│ 📊 Azure Monitor (Application Insights, Log Analytics)        │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-### Core Components
+### 🚀 Quick Start
 
-1. **Voice Provider Drivers**: Pluggable drivers for different voice services
-2. **WebSocket Manager**: Real-time communication layer
-3. **Agent Orchestrator**: AI agent management and conversation flow
-4. **Database Layer**: Supabase for structured data, ChromaDB for vector storage
-5. **API Gateway**: RESTful endpoints for system management
+#### Prerequisites
+- **Node.js 18+** and **Python 3.11+**
+- **Docker** and **Docker Compose**
+- **Azure CLI** (for deployment)
+- **Git** (for version control)
 
-## ✨ Features
+#### Local Development Setup
 
-### 🎙️ Voice Capabilities
-- **Multi-Provider Support**: Twilio, Vonage, AWS Connect, Generic HTTP
-- **Runtime Provider Switching**: Change providers without restart
-- **Real-time Communication**: WebSocket-based real-time updates
-- **Voice Quality Optimization**: Adaptive audio processing
-- **Call Recording**: Automatic call recording and storage
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-company/voice-agent-orchestrator.git
+   cd voice-agent-orchestrator
+   ```
 
-### 🤖 AI & Intelligence
-- **Multi-Agent Architecture**: Input, Memory, Tool, and Orchestrator agents
-- **Conversation Memory**: Persistent conversation history
-- **Context Awareness**: Intelligent context management
-- **Tool Integration**: Extensible tool system for external integrations
-- **Response Optimization**: Intelligent response generation and optimization
+2. **Set up environment variables**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your configuration
+   ```
 
-### 🔧 System Features
-- **Scalable Architecture**: Microservices-based design
-- **High Availability**: Load balancing and failover support
-- **Security**: JWT authentication, CORS protection, rate limiting
-- **Monitoring**: Comprehensive logging and metrics
-- **CI/CD Ready**: Automated deployment pipelines
+3. **Start services with Docker Compose**
+   ```bash
+   docker-compose up --build
+   ```
 
-## 🚀 Quick Start
+4. **Access the services**
+   - **Node.js API**: http://localhost:3000
+   - **Python API**: http://localhost:8000
+   - **API Documentation**: http://localhost:8000/docs
 
-### Prerequisites
+#### Production Deployment
 
-- Node.js 18+ and npm
-- Python 3.9+
-- Docker and Docker Compose
-- Supabase account
-- Voice provider account (Twilio, Vonage, etc.)
+1. **Deploy Azure Infrastructure**
+   ```powershell
+   .\scripts\azure-deploy-production.ps1 -SubscriptionId "your-subscription-id"
+   ```
 
-### 1. Clone and Setup
+2. **Deploy Containers**
+   ```powershell
+   .\scripts\azure-deploy-containers.ps1 -ResourceGroupName "voice-agent-prod-rg"
+   ```
 
+3. **Configure CI/CD Pipeline**
+   ```powershell
+   .\scripts\create-github-service-principal.ps1 -SubscriptionId "your-subscription-id"
+   ```
+
+### 📚 Documentation
+
+- **[System Architecture](docs/architecture/README.md)** - Detailed system design and components
+- **[API Reference](docs/api/README.md)** - Complete API documentation
+- **[Deployment Guide](docs/deployment/README.md)** - Production deployment instructions
+- **[Development Guide](docs/development/README.md)** - Local development setup
+- **[Security Policy](SECURITY.md)** - Security guidelines and reporting
+- **[Contributing Guide](CONTRIBUTING.md)** - How to contribute to the project
+
+### 🔧 Configuration
+
+#### Environment Variables
+
+**Core Configuration:**
 ```bash
-git clone <repository-url>
-cd voiceAgentOrchestrator
-```
-
-### 2. Environment Configuration
-
-```bash
-# Node.js Backend
-cd backend-node-realtime
-node env-setup.js
-
-# Python Backend
-cd ../backend-python-orchestrator
-cp .env.example .env
-# Edit .env with your configuration
-```
-
-### 3. Start Services
-
-```bash
-# Using Docker Compose (Recommended)
-docker-compose up -d
-
-# Or manually
-# Terminal 1: Node.js Backend
-cd backend-node-realtime
-npm install
-npm start
-
-# Terminal 2: Python Backend
-cd backend-python-orchestrator
-pip install -r requirements.txt
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-### 4. Verify Installation
-
-```bash
-# Check Node.js Backend
-curl http://localhost:3000/health
-
-# Check Python Backend
-curl http://localhost:8000/health
-
-# Check available voice providers
-curl http://localhost:3000/voice/providers
-```
-
-## 📦 Installation
-
-### Manual Installation
-
-#### Node.js Backend
-
-```bash
-cd backend-node-realtime
-npm install
-npm run build  # If using TypeScript
-```
-
-#### Python Backend
-
-```bash
-cd backend-python-orchestrator
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-### Docker Installation
-
-```bash
-# Build and run all services
-docker-compose up -d
-
-# View logs
-docker-compose logs -f
-
-# Stop services
-docker-compose down
-```
-
-## ⚙️ Configuration
-
-### Environment Variables
-
-#### Node.js Backend (`.env`)
-
-```env
-# Server Configuration
+NODE_ENV=production
 PORT=3000
 HOST=0.0.0.0
-NODE_ENV=development
+```
 
-# Voice Provider
-VOICE_PROVIDER=twilio
-
-# Twilio Configuration
-TWILIO_ACCOUNT_SID=your-account-sid
-TWILIO_AUTH_TOKEN=your-auth-token
+**Voice Provider (Choose one):**
+```bash
+VOICE_PROVIDER=twilio  # twilio, vonage, aws-connect, exotel
+TWILIO_ACCOUNT_SID=your_twilio_sid
+TWILIO_AUTH_TOKEN=your_twilio_token
 TWILIO_PHONE_NUMBER=+1234567890
-
-# Supabase Configuration
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-
-# Python Orchestrator
-ORCHESTRATOR_URL=http://localhost:8000
 ```
 
-#### Python Backend (`.env`)
-
-```env
-# Database Configuration
-DATABASE_URL=postgresql://user:password@localhost:5432/database
-CHROMA_HOST=localhost
-CHROMA_PORT=8000
-
-# OpenAI Configuration
-OPENAI_API_KEY=your-openai-api-key
-
-# Security
-JWT_SECRET=your-jwt-secret
-```
-
-### Voice Provider Configuration
-
-See [VOICE_PROVIDERS.md](./VOICE_PROVIDERS.md) for detailed provider-specific configuration.
-
-## 🎙️ Voice Providers
-
-The system supports multiple voice providers with a unified interface:
-
-### Supported Providers
-
-1. **Twilio** - Most popular, extensive features
-2. **Vonage** - Global reach, competitive pricing
-3. **AWS Connect** - Enterprise-grade, AWS integration
-4. **Generic HTTP** - Custom provider integration
-
-### Provider Switching
-
+**AI Configuration:**
 ```bash
-# Switch to Vonage
-curl -X POST http://localhost:3000/voice/providers/switch \
-  -H "Content-Type: application/json" \
-  -d '{"provider": "vonage"}'
-
-# Check current provider
-curl http://localhost:3000/voice/providers/current
+OPENAI_API_KEY=your_openai_key
+# OR Azure OpenAI
+AZURE_OPENAI_API_KEY=your_azure_openai_key
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
+AZURE_OPENAI_DEPLOYMENT_NAME=gpt-4o-mini
 ```
 
-## 📚 API Documentation
-
-### Core Endpoints
-
-#### Health Check
-```http
-GET /health
-```
-
-#### Voice Provider Management
-```http
-GET /voice/providers
-GET /voice/providers/current
-POST /voice/providers/switch
-GET /voice/providers/{provider}/capabilities
-```
-
-#### Call Management
-```http
-POST /voice/calls/initiate
-POST /voice/calls/{callId}/end
-GET /voice/calls/{callId}/status
-```
-
-#### WebSocket Events
-```javascript
-// Connect to WebSocket
-const ws = new WebSocket('ws://localhost:3000/ws');
-
-// Listen for events
-ws.onmessage = (event) => {
-  const data = JSON.parse(event.data);
-  console.log('Event:', data.type, data.payload);
-};
-```
-
-### Python Orchestrator API
-
-#### Agent Management
-```http
-GET /agents
-POST /agents/create
-GET /agents/{agentId}/status
-POST /agents/{agentId}/message
-```
-
-#### Conversation Management
-```http
-GET /conversations
-GET /conversations/{conversationId}
-POST /conversations/{conversationId}/messages
-```
-
-## 🚀 Deployment
-
-### Production Deployment
-
-#### Using Docker Compose
-
+**Azure Services:**
 ```bash
-# Production environment
-docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+AZURE_PG_CONNECTION_STRING=postgresql://user:pass@server.postgres.database.azure.com:5432/db
+AZURE_BLOB_CONNECTION_STRING=DefaultEndpointsProtocol=https;AccountName=...
+REDIS_URL=redis://server.redis.cache.windows.net:6380
 ```
 
-#### Cloud Deployment
-
-##### AWS ECS
+**Authentication:**
 ```bash
-# Deploy to AWS ECS
-./deploy.sh aws-ecs
+ENTRA_TENANT_ID=your-tenant-guid
+ENTRA_APP_CLIENT_ID=your-app-client-id
+ENTRA_APP_CLIENT_SECRET=your-app-client-secret
+ENTRA_USER_FLOW=signupsignin1
+JWT_SECRET=your-jwt-secret-key
 ```
 
-##### Google Cloud Run
+### 🧪 Testing
+
+#### Run Tests
 ```bash
-# Deploy to Google Cloud Run
-./deploy.sh google-cloud-run
-```
-
-### CI/CD Pipeline
-
-The project includes GitHub Actions workflows for:
-
-- Automated testing
-- Security scanning
-- Docker image building
-- Deployment to staging/production
-
-See [CI_CD_SETUP.md](./CI_CD_SETUP.md) for detailed setup instructions.
-
-## 🛠️ Development
-
-### Project Structure
-
-```
-voiceAgentOrchestrator/
-├── backend-node-realtime/          # Node.js realtime backend
-│   ├── src/
-│   │   ├── voiceAgent/            # Voice provider drivers
-│   │   ├── routes/                # API routes
-│   │   └── config.js              # Configuration
-│   ├── Dockerfile
-│   └── package.json
-├── backend-python-orchestrator/    # Python AI orchestrator
-│   ├── app/
-│   │   ├── agents/                # AI agents
-│   │   ├── auth.py                # Authentication
-│   │   └── main.py                # FastAPI app
-│   ├── Dockerfile
-│   └── requirements.txt
-├── deploy/                        # Deployment configurations
-├── docker-compose.yml             # Local development
-└── README.md                      # This file
-```
-
-### Development Workflow
-
-1. **Fork and Clone**
-   ```bash
-   git clone <your-fork-url>
-   cd voiceAgentOrchestrator
-   ```
-
-2. **Setup Development Environment**
-   ```bash
-   # Install dependencies
-   npm install --prefix backend-node-realtime
-   pip install -r backend-python-orchestrator/requirements-dev.txt
-   ```
-
-3. **Run Development Servers**
-   ```bash
-   # Node.js backend with hot reload
-   cd backend-node-realtime
-   npm run dev
-
-   # Python backend with hot reload
-   cd backend-python-orchestrator
-   uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-   ```
-
-4. **Run Tests**
-   ```bash
-   # Node.js tests
-   cd backend-node-realtime
-   npm test
-
-   # Python tests
-   cd backend-python-orchestrator
-   pytest
-   ```
-
-### Adding New Voice Providers
-
-1. Create a new driver in `backend-node-realtime/src/voiceAgent/drivers/`
-2. Extend the `BaseDriver` class
-3. Implement required methods
-4. Add configuration to `env-setup.js`
-5. Update provider registry in `voiceAgent/index.js`
-
-Example:
-```javascript
-// newProviderDriver.js
-const BaseDriver = require('./baseDriver');
-
-class NewProviderDriver extends BaseDriver {
-  async initialize() {
-    // Provider-specific initialization
-  }
-  
-  async makeCall(phoneNumber, options) {
-    // Implement call logic
-  }
-  
-  async handleWebhook(payload) {
-    // Handle incoming webhooks
-  }
-}
-
-module.exports = NewProviderDriver;
-```
-
-## 🧪 Testing
-
-### Test Structure
-
-```
-├── backend-node-realtime/
-│   ├── __tests__/
-│   │   ├── unit/
-│   │   ├── integration/
-│   │   └── e2e/
-│   └── test/
-├── backend-python-orchestrator/
-│   ├── tests/
-│   │   ├── unit/
-│   │   ├── integration/
-│   │   └── e2e/
-│   └── test_*.py
-```
-
-### Running Tests
-
-```bash
-# All tests
-npm run test:all
-
-# Specific test suites
-npm run test:unit
-npm run test:integration
-npm run test:e2e
+# Node.js tests
+cd backend-node-realtime
+npm test
 
 # Python tests
 cd backend-python-orchestrator
 pytest tests/
-pytest tests/unit/
-pytest tests/integration/
 ```
 
-### Test Coverage
-
+#### Integration Tests
 ```bash
-# Node.js coverage
-npm run test:coverage
-
-# Python coverage
-cd backend-python-orchestrator
-pytest --cov=app tests/
-```
-
-## 📊 Monitoring & Logging
-
-### Logging Configuration
-
-The system uses structured logging with multiple levels:
-
-- **ERROR**: System errors and failures
-- **WARN**: Warning conditions
-- **INFO**: General information
-- **DEBUG**: Detailed debugging information
-
-### Metrics and Monitoring
-
-#### Health Checks
-```bash
-# System health
+# Test API endpoints
 curl http://localhost:3000/health
 curl http://localhost:8000/health
 
-# Detailed health
-curl http://localhost:3000/health/detailed
+# Test WebSocket connection
+# Use WebSocket client to connect to ws://localhost:3000/ws
 ```
 
-#### Performance Metrics
-- Call duration and quality
-- Response times
-- Error rates
-- Resource usage
+### 📊 Monitoring
 
-### Log Aggregation
+#### Application Insights
+- **Performance monitoring** for both services
+- **Custom metrics** and telemetry
+- **Distributed tracing** across services
+- **Real-time dashboards**
 
-For production environments, configure log aggregation:
+#### Log Analytics
+- **Centralized logging** from all services
+- **Custom queries** and analytics
+- **Alert rules** for critical issues
+- **Retention policies** for compliance
 
-```yaml
-# docker-compose.prod.yml
-services:
-  node-backend:
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-```
+### 🔒 Security
 
-## 🔒 Security
+#### Built-in Security Features
+- **Microsoft Entra External ID** authentication
+- **Azure Key Vault** for secrets management
+- **Web Application Firewall** protection
+- **SSL/TLS** termination
+- **Network isolation** and private endpoints
+- **Vulnerability scanning** with Trivy
+- **Secret scanning** and dependency checks
 
-### Authentication & Authorization
+#### Security Best Practices
+- **Service principal** with minimal permissions
+- **Environment protection** rules for deployments
+- **Code review** requirements
+- **Security scanning** on every PR
 
-- **JWT-based authentication** for API access
-- **WebSocket authentication** for real-time connections
-- **Role-based access control** (RBAC)
-- **API key management** for voice providers
+### 🚀 CI/CD Pipeline
 
-### Data Protection
+#### Automated Workflows
+- **Build & Test** on every push
+- **Security scanning** with vulnerability reports
+- **Dependency updates** with automated PRs
+- **Code quality** checks and formatting
+- **Blue-green deployments** for zero downtime
+- **Automatic rollback** capability
 
-- **Encryption at rest** for sensitive data
-- **TLS/SSL** for data in transit
-- **Secure environment variables** management
-- **Regular security audits**
+#### Branch Strategy
+- **main** - Production releases
+- **develop** - Integration branch
+- **feature/** - New features
+- **hotfix/** - Critical fixes
 
-### Security Best Practices
+### 💰 Cost Optimization
 
-1. **Environment Variables**: Never commit secrets to version control
-2. **API Keys**: Rotate keys regularly
-3. **Access Control**: Implement least privilege principle
-4. **Monitoring**: Monitor for suspicious activities
-5. **Updates**: Keep dependencies updated
+#### Estimated Monthly Costs (East US)
+- **PostgreSQL Flexible Server**: ~$200/month
+- **Redis Cache Premium**: ~$150/month
+- **Storage Account Premium**: ~$50/month
+- **Container Registry Premium**: ~$20/month
+- **Container Apps**: ~$100/month (usage-based)
+- **Application Gateway**: ~$200/month
+- **Key Vault**: ~$5/month
+- **Application Insights**: ~$50/month
 
-### Security Headers
+**Total**: ~$775/month (varies based on usage)
 
-```javascript
-// Security middleware
-app.use(helmet());
-app.use(cors({
-  origin: process.env.CORS_ORIGIN,
-  credentials: process.env.CORS_CREDENTIALS === 'true'
-}));
-```
+### 🤝 Contributing
 
-## 🐛 Troubleshooting
-
-### Common Issues
-
-#### 1. Environment Variables Not Loading
-
-**Problem**: Configuration not being read
-**Solution**: 
-```bash
-# Check .env file location
-ls -la backend-node-realtime/.env
-ls -la backend-python-orchestrator/.env
-
-# Verify file permissions
-chmod 600 backend-node-realtime/.env
-```
-
-#### 2. Voice Provider Connection Issues
-
-**Problem**: Cannot connect to voice provider
-**Solution**:
-```bash
-# Check provider configuration
-curl http://localhost:3000/voice/providers/current
-
-# Test provider connectivity
-curl http://localhost:3000/voice/providers/test
-```
-
-#### 3. WebSocket Connection Failures
-
-**Problem**: WebSocket connections dropping
-**Solution**:
-```bash
-# Check WebSocket configuration
-grep WS_ backend-node-realtime/.env
-
-# Monitor WebSocket connections
-curl http://localhost:3000/ws/status
-```
-
-#### 4. Database Connection Issues
-
-**Problem**: Cannot connect to Supabase/ChromaDB
-**Solution**:
-```bash
-# Test Supabase connection
-curl http://localhost:3000/health/database
-
-# Test ChromaDB connection
-curl http://localhost:8000/health/database
-```
-
-### Debug Mode
-
-Enable debug mode for detailed logging:
-
-```bash
-# Node.js backend
-DEBUG=true npm start
-
-# Python backend
-DEBUG=true uvicorn app.main:app --reload
-```
-
-### Log Analysis
-
-```bash
-# View real-time logs
-docker-compose logs -f
-
-# Filter logs by service
-docker-compose logs -f node-backend
-docker-compose logs -f python-backend
-
-# Search for errors
-docker-compose logs | grep ERROR
-```
-
-## 🤝 Contributing
-
-We welcome contributions! Please follow these guidelines:
-
-### Contribution Process
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
 
 1. **Fork the repository**
-2. **Create a feature branch**
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-3. **Make your changes**
-4. **Add tests** for new functionality
-5. **Run the test suite**
-   ```bash
-   npm run test:all
-   pytest
-   ```
-6. **Submit a pull request**
+2. **Create a feature branch** (`git checkout -b feature/amazing-feature`)
+3. **Commit your changes** (`git commit -m 'Add amazing feature'`)
+4. **Push to the branch** (`git push origin feature/amazing-feature`)
+5. **Open a Pull Request**
 
-### Code Style
-
-- **Node.js**: ESLint + Prettier
-- **Python**: Black + Flake8
-- **Commit messages**: Conventional Commits format
-
-### Development Setup
-
-```bash
-# Install development dependencies
-npm install --prefix backend-node-realtime
-pip install -r backend-python-orchestrator/requirements-dev.txt
-
-# Setup pre-commit hooks
-npm run setup:dev
-```
-
-## 📄 License
+### 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 📞 Support
+### 🆘 Support
 
-### Getting Help
+- **Documentation**: [docs/](docs/)
+- **Issues**: [GitHub Issues](https://github.com/your-company/voice-agent-orchestrator/issues)
+- **Security**: [SECURITY.md](SECURITY.md)
+- **Discussions**: [GitHub Discussions](https://github.com/your-company/voice-agent-orchestrator/discussions)
 
-- **Documentation**: Check this README and other docs in the project
-- **Issues**: Create an issue on GitHub
-- **Discussions**: Use GitHub Discussions for questions
-- **Email**: Contact the maintainers
+### 🏆 Acknowledgments
 
-### Community
-
-- **GitHub**: [Project Repository](https://github.com/your-username/voiceAgentOrchestrator)
-- **Discussions**: [GitHub Discussions](https://github.com/your-username/voiceAgentOrchestrator/discussions)
-- **Issues**: [GitHub Issues](https://github.com/your-username/voiceAgentOrchestrator/issues)
+- **LangChain** for AI orchestration
+- **Fastify** for high-performance Node.js framework
+- **Azure** for cloud infrastructure
+- **OpenAI** for AI capabilities
+- **Twilio** for voice communication
 
 ---
 
-**Voice Agent Orchestrator** - Empowering intelligent voice interactions with multi-provider support and scalable architecture.
-
-*Built with ❤️ for the voice AI community* 
+**🎉 Ready to revolutionize voice communication with AI?** Get started with our [Quick Start Guide](docs/development/README.md) or deploy to production with our [Deployment Guide](docs/deployment/README.md).
