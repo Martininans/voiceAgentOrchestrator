@@ -1,0 +1,11 @@
+{
+  "user_id": "00000000-0000-0000-0000-000000000001",
+  "session_id": "11111111-1111-1111-1111-111111111111",
+  "call_sid": "CA0001",
+  "type": "speech",
+  "input_text": "hello",
+  "output_text": "hi there",
+  "intent": "greeting",
+  "confidence": 0.98,
+  "duration": 3.5
+} 

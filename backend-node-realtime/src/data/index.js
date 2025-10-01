@@ -6,11 +6,13 @@ if (config.dataBackend === 'azure_postgres') {
     backend = require('./pgAdapter');
     console.log('🗄️  Using Azure Postgres data backend');
 } else {
-    backend = require('./supabaseAdapter');
-    console.log('🗄️  Using Supabase data backend');
+    // Default to Azure Postgres if no backend specified
+    backend = require('./pgAdapter');
+    console.log('🗄️  Using Azure Postgres data backend (default)');
 }
 
 module.exports = backend;
+
 
 
 

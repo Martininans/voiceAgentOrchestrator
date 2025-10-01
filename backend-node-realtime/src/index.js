@@ -86,9 +86,7 @@ console.log("Loaded environment variables:");
 console.log({
   DATA_BACKEND: process.env.DATA_BACKEND,
   AZURE_PG_CONNECTION_STRING: process.env.AZURE_PG_CONNECTION_STRING ? '***' : undefined,
-  SUPABASE_URL: process.env.SUPABASE_URL,
-  SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY ? '***' : undefined,
-  SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY ? '***' : undefined,
+  AZURE_BLOB_CONNECTION_STRING: process.env.AZURE_BLOB_CONNECTION_STRING ? '***' : undefined,
   JWT_SECRET: process.env.JWT_SECRET ? '***' : undefined,
   OPENAI_API_KEY: process.env.OPENAI_API_KEY ? '***' : undefined,
   TWILIO_ACCOUNT_SID: process.env.TWILIO_ACCOUNT_SID ? '***' : undefined,
@@ -99,10 +97,6 @@ console.log({
 // Register VoiceAgent routes
 console.log('📋 Registering VoiceAgent routes...');
 app.register(require('./routes/voiceAgent'), { prefix: '/voice' });
-
-// Register Supabase routes (kept for compatibility during migration)
-console.log('📋 Registering Supabase routes...');
-app.register(require('./routes/supabase'), { prefix: '/supabase' });
 
 // WebSocket connection for real-time audio
 app.register(async function (fastify) {
@@ -384,7 +378,6 @@ app.get('/', async (req, reply) => {
         endpoints: {
             health: '/health',
             voice: '/voice',
-            supabase: '/supabase',
             websocket: '/ws'
         },
         config: {

@@ -9,8 +9,8 @@ const config = {
     },
 
     // Data/Storage backend selection
-    dataBackend: process.env.DATA_BACKEND || 'supabase', // supabase | azure_postgres
-    storageBackend: process.env.STORAGE_BACKEND || 'supabase', // supabase | azure_blob
+    dataBackend: process.env.DATA_BACKEND || 'azure_postgres', // azure_postgres
+    storageBackend: process.env.STORAGE_BACKEND || 'azure_blob', // azure_blob
 
     // Azure settings
     azure: {
@@ -97,19 +97,6 @@ const config = {
         }
     },
 
-    // Supabase Configuration
-    supabase: {
-        url: process.env.SUPABASE_URL || 'https://your-project.supabase.co',
-        anonKey: process.env.SUPABASE_ANON_KEY || 'your-anon-key-here',
-        serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || 'your-service-role-key-here',
-        database: {
-            host: process.env.SUPABASE_DB_HOST || 'db.your-project.supabase.co',
-            port: process.env.SUPABASE_DB_PORT || 5432,
-            name: process.env.SUPABASE_DB_NAME || 'postgres',
-            user: process.env.SUPABASE_DB_USER || 'postgres',
-            password: process.env.SUPABASE_DB_PASSWORD || 'your-db-password-here'
-        }
-    },
 
     // Python Orchestrator Configuration
     orchestrator: {
@@ -145,7 +132,7 @@ const requiredEnvVars = {
     vonage: ['VONAGE_API_KEY', 'VONAGE_API_SECRET'],
     'aws-connect': ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_CONNECT_INSTANCE_ID'],
     'generic-http': ['GENERIC_HTTP_WEBHOOK_URL'],
-    supabase: ['SUPABASE_URL', 'SUPABASE_ANON_KEY']
+    exotel: ['EXOTEL_SID', 'EXOTEL_TOKEN', 'EXOTEL_PHONE_NUMBER']
 };
 
 function validateConfig() {

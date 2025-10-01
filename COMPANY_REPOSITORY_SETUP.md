@@ -1,185 +1,411 @@
-# Voice Agent Orchestrator - Professional Repository Structure
+# 🏢 Company Repository Setup Guide
 
-## 🏢 Company Repository Setup Guide
+## Professional Migration from Personal to Company Repository
 
-This guide will help you migrate from your personal repository to a professional company repository with proper structure, CI/CD, and enterprise-grade practices.
+This guide will help you migrate your Voice Agent Orchestrator from your personal GitHub repository to a professional company repository with enterprise-grade features.
 
-### 📁 Professional Repository Structure
+### 📋 Prerequisites
+
+- **Git** installed and configured
+- **PowerShell** (Windows) or **Bash** (Linux/macOS)
+- **Azure CLI** installed and logged in
+- **Company GitHub account** with repository creation permissions
+- **Azure subscription** with appropriate permissions
+
+### 🚀 Quick Setup
+
+#### Option 1: Automated Setup (Recommended)
+
+1. **Run the setup script:**
+   ```powershell
+   .\scripts\setup-company-repository.ps1 -CompanyGitHubUrl "https://github.com/your-company/voice-agent-orchestrator.git" -CompanyName "Your Company Name"
+   ```
+
+2. **Follow the prompts** and the script will:
+   - Clean up the repository
+   - Create the company repository
+   - Update all documentation
+   - Push the code to the company repository
+
+#### Option 2: Manual Setup
+
+1. **Clean up the repository:**
+   ```bash
+   # Remove node_modules from tracking
+   git rm -r --cached backend-node-realtime/node_modules
+   git rm -r --cached backend-python-orchestrator/__pycache__
+   
+   # Add cleaned files
+   git add .
+   git commit -m "Clean up repository: remove node_modules and cache files"
+   ```
+
+2. **Create company repository on GitHub:**
+   - Go to your company's GitHub organization
+   - Click "New repository"
+   - Name it `voice-agent-orchestrator`
+   - Set it as private (recommended for enterprise)
+   - Don't initialize with README (we have our own)
+
+3. **Add company remote and push:**
+   ```bash
+   git remote add company https://github.com/your-company/voice-agent-orchestrator.git
+   git push company main
+   ```
+
+4. **Update documentation:**
+   - Edit `README.md` with your company information
+   - Update GitHub Actions workflow URLs
+   - Update all references to personal repository
+
+### 🔧 Repository Configuration
+
+#### GitHub Repository Settings
+
+1. **General Settings:**
+   - **Repository name**: `voice-agent-orchestrator`
+   - **Description**: "Enterprise AI-Powered Voice Communication Platform"
+   - **Visibility**: Private (recommended for enterprise)
+   - **Features**: Enable Issues, Projects, Wiki, Discussions
+
+2. **Branch Protection Rules:**
+   ```yaml
+   main branch:
+     - Require pull request reviews (2 reviewers)
+     - Require status checks (CI/CD pipeline)
+     - Require up-to-date branches
+     - Restrict pushes to main branch
+     - Allow force pushes: false
+     - Allow deletions: false
+   
+   develop branch:
+     - Require pull request reviews (1 reviewer)
+     - Require status checks (CI/CD pipeline)
+     - Allow force pushes: false
+   ```
+
+3. **Environment Protection:**
+   ```yaml
+   production environment:
+     - Required reviewers: 2
+     - Wait timer: 0 minutes
+     - Prevent self-review: true
+   
+   staging environment:
+     - Required reviewers: 1
+     - Wait timer: 0 minutes
+   ```
+
+#### Team Access and Permissions
+
+1. **Create Teams:**
+   - **Developers**: Write access to develop branch
+   - **Senior Developers**: Write access to main branch
+   - **DevOps**: Admin access for deployment
+   - **Security**: Read access for security reviews
+
+2. **Set up Code Owners:**
+   ```yaml
+   # .github/CODEOWNERS
+   * @your-company/developers
+   .github/ @your-company/devops
+   docs/ @your-company/technical-writers
+   scripts/ @your-company/devops
+   ```
+
+### 🔐 GitHub Secrets Configuration
+
+#### Required Secrets
+
+1. **Azure Credentials:**
+   ```bash
+   AZURE_CREDENTIALS: {
+     "clientId": "your-service-principal-client-id",
+     "clientSecret": "your-service-principal-secret",
+     "subscriptionId": "your-azure-subscription-id",
+     "tenantId": "your-azure-tenant-id"
+   }
+   ```
+
+2. **Container Registry:**
+   ```bash
+   ACR_USERNAME: your-acr-username
+   ACR_PASSWORD: your-acr-password
+   ```
+
+3. **Application Secrets:**
+   ```bash
+   OPENAI_API_KEY: your-openai-api-key
+   JWT_SECRET: your-jwt-secret-key
+   TWILIO_ACCOUNT_SID: your-twilio-sid
+   TWILIO_AUTH_TOKEN: your-twilio-token
+   ```
+
+#### Setting Up Secrets
+
+1. **Go to repository Settings > Secrets and variables > Actions**
+2. **Click "New repository secret"**
+3. **Add each secret with the exact name and value**
+
+### 🏗️ Azure Service Principal Setup
+
+#### Create Service Principal
+
+1. **Run the service principal creation script:**
+   ```powershell
+   .\scripts\create-github-service-principal.ps1 -SubscriptionId "your-subscription-id" -ResourceGroupName "voice-agent-prod-rg"
+   ```
+
+2. **The script will output:**
+   ```json
+   {
+     "clientId": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+     "clientSecret": "your-client-secret",
+     "subscriptionId": "your-subscription-id",
+     "tenantId": "your-tenant-id"
+   }
+   ```
+
+3. **Add this JSON as `AZURE_CREDENTIALS` secret in GitHub**
+
+#### Required Azure Permissions
+
+The service principal needs these roles:
+- **Contributor** on the resource group
+- **AcrPush** on the container registry
+- **Container App Contributor** on the container apps environment
+
+### 🚀 CI/CD Pipeline Configuration
+
+#### Workflow Files
+
+The repository includes these GitHub Actions workflows:
+
+1. **`.github/workflows/production-cicd.yml`** - Main CI/CD pipeline
+2. **`.github/workflows/security-scan.yml`** - Security scanning
+3. **`.github/workflows/dependency-update.yml`** - Automated dependency updates
+
+#### Pipeline Features
+
+- **Build & Test**: Runs on every push and PR
+- **Security Scanning**: Trivy vulnerability scanning
+- **Docker Build**: Multi-architecture builds
+- **Azure Deployment**: Automated deployment to staging and production
+- **Blue-Green Deployment**: Zero-downtime deployments
+- **Rollback Capability**: Manual rollback triggers
+
+#### Environment Configuration
+
+1. **Staging Environment:**
+   - Triggers on `develop` branch
+   - Deploys to staging container apps
+   - Runs integration tests
+
+2. **Production Environment:**
+   - Triggers on `main` branch
+   - Requires manual approval
+   - Deploys to production container apps
+   - Runs health checks
+
+### 📊 Monitoring and Observability
+
+#### Application Insights Setup
+
+1. **Create Application Insights resource:**
+   ```bash
+   az monitor app-insights component create \
+     --resource-group voice-agent-prod-rg \
+     --app voice-agent-insights \
+     --location "East US" \
+     --kind web
+   ```
+
+2. **Configure instrumentation:**
+   - Add Application Insights SDK to both services
+   - Configure custom metrics and telemetry
+   - Set up distributed tracing
+
+#### Log Analytics Setup
+
+1. **Create Log Analytics workspace:**
+   ```bash
+   az monitor log-analytics workspace create \
+     --resource-group voice-agent-prod-rg \
+     --workspace-name voice-agent-logs \
+     --location "East US"
+   ```
+
+2. **Configure log collection:**
+   - Container logs from Container Apps
+   - Application logs from both services
+   - System logs from Azure resources
+
+### 🔒 Security Configuration
+
+#### Security Scanning
+
+1. **Trivy Vulnerability Scanning:**
+   - Scans container images for vulnerabilities
+   - Scans code for security issues
+   - Generates SARIF reports for GitHub Security tab
+
+2. **Dependency Scanning:**
+   - Scans npm and pip dependencies
+   - Creates automated PRs for updates
+   - Blocks deployment on critical vulnerabilities
+
+#### Secret Management
+
+1. **Azure Key Vault Integration:**
+   - Store all secrets in Key Vault
+   - Use managed identities for access
+   - Rotate secrets regularly
+
+2. **GitHub Secret Scanning:**
+   - Scans code for exposed secrets
+   - Alerts on potential security issues
+   - Prevents accidental secret commits
+
+### 📚 Documentation Structure
+
+#### Professional Documentation
 
 ```
-voice-agent-orchestrator/
-├── .github/
-│   ├── workflows/
-│   │   ├── ci-cd.yml              # Production CI/CD pipeline
-│   │   ├── security-scan.yml      # Security scanning
-│   │   └── dependency-update.yml # Automated dependency updates
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── bug_report.md
-│   │   ├── feature_request.md
-│   │   └── security_vulnerability.md
-│   └── PULL_REQUEST_TEMPLATE.md
-├── backend-node-realtime/          # Node.js Realtime Service
-│   ├── src/
-│   ├── tests/
-│   ├── Dockerfile.prod
-│   ├── package.json
-│   └── README.md
-├── backend-python-orchestrator/    # Python AI Orchestrator
-│   ├── app/
-│   ├── tests/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── README.md
-├── docs/                          # Comprehensive Documentation
-│   ├── architecture/
-│   ├── api/
-│   ├── deployment/
-│   └── development/
-├── scripts/                       # Deployment & Utility Scripts
-│   ├── azure-deploy-production.ps1
-│   ├── azure-deploy-containers.ps1
-│   └── create-github-service-principal.ps1
-├── .gitignore
-├── .env.example
-├── docker-compose.yml
-├── LICENSE
-├── README.md
-├── SECURITY.md
-├── CONTRIBUTING.md
-└── CHANGELOG.md
+docs/
+├── architecture/
+│   ├── README.md              # System architecture overview
+│   ├── microservices.md       # Microservices design
+│   ├── data-flow.md          # Data flow diagrams
+│   └── security.md           # Security architecture
+├── api/
+│   ├── README.md              # API overview
+│   ├── nodejs-api.md         # Node.js API reference
+│   ├── python-api.md         # Python API reference
+│   └── webhooks.md           # Webhook documentation
+├── deployment/
+│   ├── README.md              # Deployment overview
+│   ├── azure-setup.md        # Azure infrastructure setup
+│   ├── container-deployment.md # Container deployment
+│   └── monitoring.md         # Monitoring setup
+└── development/
+    ├── README.md              # Development overview
+    ├── local-setup.md        # Local development setup
+    ├── testing.md            # Testing guidelines
+    └── contributing.md       # Contribution guidelines
 ```
 
-### 🔧 Step-by-Step Migration Process
+#### Documentation Standards
 
-#### Step 1: Clean Up Current Repository
-```bash
-# Remove node_modules from tracking
-git rm -r --cached backend-node-realtime/node_modules
-git rm -r --cached backend-python-orchestrator/__pycache__
+- **Clear structure** with consistent formatting
+- **Code examples** for all features
+- **Diagrams** for complex concepts
+- **Troubleshooting** sections
+- **Regular updates** with code changes
 
-# Add proper .gitignore
-echo "node_modules/" >> .gitignore
-echo "__pycache__/" >> .gitignore
-echo "*.pyc" >> .gitignore
-echo ".env" >> .gitignore
-echo ".env.local" >> .gitignore
-echo "*.log" >> .gitignore
-echo ".DS_Store" >> .gitignore
-echo "dist/" >> .gitignore
-echo "build/" >> .gitignore
-```
+### 🧪 Testing Strategy
 
-#### Step 2: Create Professional Documentation
-- **README.md** - Project overview, quick start
-- **SECURITY.md** - Security policy and reporting
-- **CONTRIBUTING.md** - Contribution guidelines
-- **CHANGELOG.md** - Version history
-- **LICENSE** - MIT or company license
+#### Test Types
 
-#### Step 3: Set Up CI/CD Pipeline
-- **GitHub Actions** workflows for automated testing and deployment
-- **Security scanning** with Trivy and CodeQL
-- **Dependency updates** with Dependabot
-- **Code quality** checks with ESLint, Prettier, Black
+1. **Unit Tests:**
+   - Node.js: Jest framework
+   - Python: pytest framework
+   - Minimum 80% code coverage
 
-#### Step 4: Configure Branch Protection
-- **main** branch - Production releases
-- **develop** branch - Integration branch
-- **feature/** branches - New features
-- **hotfix/** branches - Critical fixes
+2. **Integration Tests:**
+   - API endpoint testing
+   - Database integration testing
+   - External service mocking
 
-#### Step 5: Set Up Monitoring & Alerts
-- **GitHub notifications** for failed builds
-- **Slack/Teams integration** for deployment notifications
-- **Azure monitoring** with Application Insights
+3. **End-to-End Tests:**
+   - Complete workflow testing
+   - User journey validation
+   - Performance testing
 
-### 🚀 Quick Setup Commands
+#### Test Automation
 
-```bash
-# 1. Clean up repository
-git add .gitignore
-git commit -m "Add comprehensive .gitignore"
+- **Automated testing** on every PR
+- **Test result reporting** in GitHub
+- **Coverage reporting** with badges
+- **Performance regression** detection
 
-# 2. Create professional structure
-mkdir -p .github/{workflows,ISSUE_TEMPLATE}
-mkdir -p docs/{architecture,api,deployment,development}
-mkdir -p scripts
+### 💰 Cost Management
 
-# 3. Add CI/CD pipeline
-# (Copy the production-cicd.yml workflow)
+#### Cost Optimization
 
-# 4. Create documentation templates
-# (Add README.md, SECURITY.md, CONTRIBUTING.md)
+1. **Resource Sizing:**
+   - Right-size container instances
+   - Use appropriate database tiers
+   - Optimize storage usage
 
-# 5. Set up branch protection rules
-# (Configure in GitHub repository settings)
-```
+2. **Monitoring:**
+   - Set up cost alerts
+   - Monitor resource usage
+   - Regular cost reviews
 
-### 🔐 Security & Compliance
+3. **Automation:**
+   - Auto-shutdown for dev environments
+   - Scheduled scaling for production
+   - Resource cleanup policies
 
-#### Repository Security:
-- **Branch protection** rules
-- **Required status checks** before merge
-- **Code review** requirements
-- **Security scanning** on every PR
+### 🎯 Success Metrics
 
-#### Azure Security:
-- **Service principal** with minimal permissions
-- **Key Vault** for secrets management
-- **Network security** groups
-- **Web Application Firewall**
+#### Key Performance Indicators
 
-### 📊 Professional Features
+1. **Deployment Metrics:**
+   - Deployment frequency
+   - Lead time for changes
+   - Mean time to recovery
+   - Change failure rate
 
-#### Automated Workflows:
-- **Build & Test** on every push
-- **Security scanning** with vulnerability reports
-- **Dependency updates** with automated PRs
-- **Code quality** checks and formatting
+2. **Quality Metrics:**
+   - Code coverage percentage
+   - Security vulnerability count
+   - Bug discovery rate
+   - Customer satisfaction
 
-#### Documentation:
-- **API documentation** with Swagger/OpenAPI
-- **Architecture diagrams** and system design
-- **Deployment guides** for different environments
-- **Development setup** instructions
+3. **Operational Metrics:**
+   - System uptime
+   - Response time
+   - Error rate
+   - Resource utilization
 
-#### Monitoring:
-- **Application Insights** for performance monitoring
-- **Log Analytics** for centralized logging
-- **Custom dashboards** for business metrics
-- **Alert rules** for critical issues
+### 🆘 Troubleshooting
 
-### 🎯 Next Steps
+#### Common Issues
 
-1. **Clean up current repository** (remove node_modules, add .gitignore)
-2. **Create professional documentation** (README, SECURITY, CONTRIBUTING)
-3. **Set up CI/CD pipeline** (GitHub Actions workflows)
-4. **Configure branch protection** (main, develop, feature branches)
-5. **Set up monitoring** (Application Insights, alerts)
-6. **Create company repository** and push clean code
-7. **Configure Azure service principal** for CI/CD
-8. **Test deployment pipeline** with a small change
+1. **CI/CD Pipeline Failures:**
+   - Check GitHub secrets configuration
+   - Verify Azure service principal permissions
+   - Review workflow logs for specific errors
 
-### 💡 Best Practices
+2. **Deployment Issues:**
+   - Verify container image builds
+   - Check Azure resource availability
+   - Review container app logs
 
-#### Code Quality:
-- **Consistent formatting** with Prettier/Black
-- **Linting** with ESLint/Flake8
-- **Unit tests** with Jest/Pytest
-- **Integration tests** for critical paths
+3. **Security Scanning Failures:**
+   - Update vulnerable dependencies
+   - Fix security issues in code
+   - Review Trivy scan results
 
-#### Security:
-- **Dependency scanning** for vulnerabilities
-- **Secret scanning** for exposed credentials
-- **Code scanning** for security issues
-- **Regular security updates**
+#### Support Resources
 
-#### Deployment:
-- **Blue-green deployments** for zero downtime
-- **Rollback capability** for quick recovery
-- **Health checks** before traffic routing
-- **Monitoring** during and after deployment
+- **GitHub Issues**: For bug reports and feature requests
+- **GitHub Discussions**: For questions and community support
+- **Documentation**: Comprehensive guides in docs/ folder
+- **Company Support**: Internal support channels
+
+### 🎉 Next Steps
+
+1. **Complete the setup** using the automated script
+2. **Configure GitHub repository** settings and permissions
+3. **Set up Azure service principal** and GitHub secrets
+4. **Test the CI/CD pipeline** with a small change
+5. **Deploy to staging** and verify functionality
+6. **Deploy to production** and monitor performance
+7. **Set up monitoring** and alerting
+8. **Train your team** on the new workflow
 
 ---
 
-**🎉 Ready to create your professional company repository!** Follow the steps above to migrate from your personal repository to an enterprise-grade setup with proper CI/CD, security, and monitoring.
+**🎊 Congratulations!** You now have a professional, enterprise-grade repository with full CI/CD, security scanning, and automated deployment capabilities. Your Voice Agent Orchestrator is ready for production use!

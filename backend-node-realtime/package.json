@@ -34,7 +34,9 @@
     "axios": "^1.6.0",
     "dotenv": "^16.5.0",
     "fastify": "^4.24.3",
+    "pg": "^8.16.3",
     "prom-client": "^15.1.2",
+    "redis": "^5.8.2",
     "ws": "^8.16.0"
   },
   "devDependencies": {

@@ -1,0 +1,84 @@
+{
+  "name": "voice-agent-orchestrator",
+  "version": "1.0.0",
+  "description": "Production-ready Voice Agent Orchestrator with multi-provider support",
+  "main": "index.js",
+  "scripts": {
+    "start": "docker-compose up -d",
+    "start:prod": "docker-compose -f docker-compose.prod.yml up -d",
+    "stop": "docker-compose down",
+    "stop:prod": "docker-compose -f docker-compose.prod.yml down",
+    "build": "docker-compose build",
+    "build:prod": "docker-compose -f docker-compose.prod.yml build",
+    "logs": "docker-compose logs -f",
+    "logs:prod": "docker-compose -f docker-compose.prod.yml logs -f",
+    "health": "curl -f http://localhost:3000/health && curl -f http://localhost:8000/health",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "jest tests/unit/",
+    "test:integration": "jest tests/integration/",
+    "test:health": "jest tests/test_health_checks.js",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint backend-node-realtime/src/ tests/",
+    "lint:fix": "eslint backend-node-realtime/src/ tests/ --fix",
+    "format": "prettier --write backend-node-realtime/src/ tests/",
+    "deploy": "./scripts/deploy-prod.sh",
+    "backup": "./scripts/backup.sh",
+    "setup": "npm install && cd backend-node-realtime && npm install && cd ../backend-python-orchestrator && pip install -r requirements.txt",
+    "clean": "docker-compose down -v && docker system prune -f",
+    "clean:prod": "docker-compose -f docker-compose.prod.yml down -v && docker system prune -f",
+    "monitor": "open http://localhost:3001 && open http://localhost:9090",
+    "dev": "docker-compose up --build",
+    "prod": "docker-compose -f docker-compose.prod.yml up --build -d"
+  },
+  "keywords": [
+    "voice-agent",
+    "orchestrator",
+    "ai",
+    "voice",
+    "sarvam",
+    "twilio",
+    "vonage",
+    "aws-connect",
+    "langchain",
+    "azure",
+    "production-ready"
+  ],
+  "author": "Voice Agent Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@jest/globals": "^29.7.0",
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.2.5",
+    "supertest": "^6.3.4"
+  },
+  "dependencies": {
+    "axios": "^1.6.7"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/voice-agent-orchestrator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/voice-agent-orchestrator/issues"
+  },
+  "homepage": "https://github.com/your-org/voice-agent-orchestrator#readme"
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
