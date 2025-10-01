@@ -1,5 +1,5 @@
 name: Production CI/CD Pipeline
-# Voice Agent Orchestrator - Enterprise GitHub to Azure Deployment
+# AI Voice Agent BackEnd - Enterprise GitHub to Azure Deployment
 
 on:
   push:

@@ -1,8 +1,8 @@
 # Voice Agent Orchestrator
 ## Enterprise AI-Powered Voice Communication Platform
 
-[![CI/CD Pipeline](https://github.com/your-company/voice-agent-orchestrator/workflows/Production%20CI/CD%20Pipeline/badge.svg)](https://github.com/your-company/voice-agent-orchestrator/actions)
-[![Security Scan](https://github.com/your-company/voice-agent-orchestrator/workflows/Security%20Scan/badge.svg)](https://github.com/your-company/voice-agent-orchestrator/security)
+[![CI/CD Pipeline](https://github.com/samparkh/AI-Voice-Agent-BackEnd/workflows/Production%20CI/CD%20Pipeline/badge.svg)](https://github.com/samparkh/AI-Voice-Agent-BackEnd/actions)
+[![Security Scan](https://github.com/samparkh/AI-Voice-Agent-BackEnd/workflows/Security%20Scan/badge.svg)](https://github.com/samparkh/AI-Voice-Agent-BackEnd/security)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ### 🎯 Overview
@@ -53,8 +53,8 @@ The Voice Agent Orchestrator is a **production-grade, enterprise-ready platform*
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-company/voice-agent-orchestrator.git
-   cd voice-agent-orchestrator
+   git clone https://github.com/samparkh/AI-Voice-Agent-BackEnd.git
+   cd AI-Voice-Agent-BackEnd
    ```
 
 2. **Set up environment variables**
@@ -244,9 +244,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### 🆘 Support
 
 - **Documentation**: [docs/](docs/)
-- **Issues**: [GitHub Issues](https://github.com/your-company/voice-agent-orchestrator/issues)
+- **Issues**: [GitHub Issues](https://github.com/samparkh/AI-Voice-Agent-BackEnd/issues)
 - **Security**: [SECURITY.md](SECURITY.md)
-- **Discussions**: [GitHub Discussions](https://github.com/your-company/voice-agent-orchestrator/discussions)
+- **Discussions**: [GitHub Discussions](https://github.com/samparkh/AI-Voice-Agent-BackEnd/discussions)
 
 ### 🏆 Acknowledgments
 
