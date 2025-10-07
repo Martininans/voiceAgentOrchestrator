@@ -109,83 +109,72 @@ jobs:
   # =====================================================================
   # BUILD AND PUSH DOCKER IMAGES
   # =====================================================================
-build-and-push:
-  runs-on: ubuntu-latest
-  needs: [build-and-test, security-scan]
-  if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+  build-and-push:
+    runs-on: ubuntu-latest
+    needs: [build-and-test, security-scan]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
 
-  steps:
-  - name: Checkout code
-    uses: actions/checkout@v4
-    
-  - name: Azure Login
-    uses: azure/login@v1
-    with:
-      creds: ${{ secrets.AZURE_CREDENTIALS }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
       
-  - name: Set up Docker Buildx
-    uses: docker/setup-buildx-action@v3
-    
+    - name: Azure Login
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+        
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
     - name: Login to Azure Container Registry (OIDC token)
       run: |
         ACR=${{ env.AZURE_CONTAINER_REGISTRY }}
         TOKEN=$(az acr login --name $ACR --expose-token --output tsv --query accessToken)
         echo $TOKEN | docker login $ACR.azurecr.io -u 00000000-0000-0000-0000-000000000000 --password-stdin
       
-  - name: Extract metadata
-    id: meta
-    uses: docker/metadata-action@v5
-    with:
-      images: |
-        ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}
-        ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}
-      tags: |
-        type=ref,event=branch
-        type=ref,event=pr
-        type=sha,prefix={{branch}}-
-        type=raw,value=latest,enable={{is_default_branch}}
+    - name: Extract metadata
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: |
+          ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}
+          ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=sha,prefix={{branch}}-
+          type=raw,value=latest,enable={{is_default_branch}}
+          
+    - name: Build and push Node.js image
+      uses: docker/build-push-action@v5
+      with:
+        context: ./backend-node-realtime
+        file: ./backend-node-realtime/Dockerfile.prod
+        push: true
+        tags: ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}:${{ github.sha }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
         
-  - name: Build and push Node.js image
-    uses: docker/build-push-action@v5
-    with:
-      context: ./backend-node-realtime
-      file: ./backend-node-realtime/Dockerfile.prod
-      push: true
-      tags: ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}:${{ github.sha }}
-      labels: ${{ steps.meta.outputs.labels }}
-      cache-from: type=gha
-      cache-to: type=gha,mode=max
-      
-  - name: Build and push Python image
-    uses: docker/build-push-action@v5
-    with:
-      context: ./backend-python-orchestrator
-      file: ./backend-python-orchestrator/Dockerfile.prod
-      push: true
-      tags: ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}:${{ github.sha }}
-      labels: ${{ steps.meta.outputs.labels }}
-      cache-from: type=gha
-      cache-to: type=gha,mode=max
+    - name: Build and push Python image
+      uses: docker/build-push-action@v5
+      with:
+        context: ./backend-python-orchestrator
+        file: ./backend-python-orchestrator/Dockerfile.prod
+        push: true
+        tags: ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}:${{ github.sha }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Azure Login
+        uses: azure/login@v1
         with:
-          install: true
-          driver: docker-container
-          driver-opts: |
-            image=moby/buildkit:latest
-            network=host
-
-      - name: Login to Azure Container Registry
-        uses: azure/docker-login@v1
-        with:
-          login-server: ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
   # =====================================================================
   # DEPLOY TO STAGING
