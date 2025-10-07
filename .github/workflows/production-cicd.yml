@@ -126,7 +126,10 @@ jobs:
       - name: Set up Docker Buildx (container driver)
         uses: docker/setup-buildx-action@v3
         with:
-          driver: docker-container
+          install: true
+          driver-opts: |
+            image=moby/buildkit:latest
+            network=host
 
       - name: Login to Azure Container Registry
         uses: azure/docker-login@v1
