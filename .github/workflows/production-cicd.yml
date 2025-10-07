@@ -17,6 +17,10 @@ on:
         - staging
         - production
         - rollback
+        
+permissions:
+  contents: read
+  security-events: write
 
 env:
   AZURE_CONTAINER_REGISTRY: voiceagentacr  # Update with your ACR name
@@ -101,7 +105,7 @@ jobs:
         output: 'trivy-results.sarif'
         
     - name: Upload Trivy scan results to GitHub Security tab
-      uses: github/codeql-action/upload-sarif@v2
+      uses: github/codeql-action/upload-sarif@v3
       if: always()
       with:
         sarif_file: 'trivy-results.sarif'
