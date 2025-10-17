@@ -1,4 +1,4 @@
-name: Production CI/CD Pipeline
+name: Production CI/CD Pipeline - Updated Registry
 # AI Voice Agent BackEnd - Enterprise GitHub to Azure Deployment
 
 on:
@@ -24,7 +24,7 @@ permissions:
   security-events: write
 
 env:
-  AZURE_CONTAINER_REGISTRY: voiceagentacr
+  AZURE_CONTAINER_REGISTRY: voiceochestrator
   CONTAINER_APP_ENVIRONMENT: voice-agent-cae
   RESOURCE_GROUP: ai-voice-orchestrator-dev-rg
   NODE_APP_NAME: voice-node
@@ -167,22 +167,13 @@ jobs:
         cache-from: type=gha
         cache-to: type=gha,mode=max
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Azure Login
-        uses: azure/login@v1
-        with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
-
   # =====================================================================
   # DEPLOY TO STAGING
   # =====================================================================
   deploy-staging:
     runs-on: ubuntu-latest
     needs: build-and-push
-    if: github.ref == 'refs/heads/develop' || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'staging')
+    if: false  # Disable staging since you don't have staging environment
     environment: staging
 
     steps:
@@ -211,16 +202,16 @@ jobs:
             --set-env-vars NODE_ENV=staging REDIS_URL=${{ secrets.REDIS_URL }}
 
       - name: Run staging health check
-        run: curl -f https://your-staging-url.com/health || exit 1
+        run: curl -f https://voice-node-staging.centralindia.azurecontainerapps.io/health || exit 1
 
   # =====================================================================
   # DEPLOY TO PRODUCTION
   # =====================================================================
   deploy-production:
     runs-on: ubuntu-latest
-    needs: [build-and-push, deploy-staging]
+    needs: [build-and-push]
     if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'production')
-    environment: production
+    # environment: production  # Commented out since you don't have production environment
 
     steps:
       - name: Checkout code
@@ -231,24 +222,36 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Deploy Node.js to production
+      - name: Deploy Node.js to production (dev environment)
         run: |
           az containerapp update \
             --resource-group ${{ env.RESOURCE_GROUP }} \
             --name ${{ env.NODE_APP_NAME }} \
             --image ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}:${{ github.sha }} \
-            --set-env-vars NODE_ENV=production REDIS_URL=${{ secrets.REDIS_URL }}
+            --set-env-vars \
+              NODE_ENV=production \
+              REDIS_URL=${{ secrets.REDIS_URL }} \
+              DATABASE_URL=${{ secrets.DATABASE_URL }} \
+              JWT_SECRET=${{ secrets.JWT_SECRET }} \
+              VOICE_PROVIDER=${{ secrets.VOICE_PROVIDER }} \
+              EXOTEL_SID=${{ secrets.EXOTEL_SID }} \
+              EXOTEL_TOKEN=${{ secrets.EXOTEL_TOKEN }} \
+              EXOTEL_VIRTUAL_NUMBER=${{ secrets.EXOTEL_VIRTUAL_NUMBER }}
 
-      - name: Deploy Python to production
+      - name: Deploy Python to production (dev environment)
         run: |
           az containerapp update \
             --resource-group ${{ env.RESOURCE_GROUP }} \
             --name ${{ env.PYTHON_APP_NAME }} \
             --image ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}:${{ github.sha }} \
-            --set-env-vars NODE_ENV=production REDIS_URL=${{ secrets.REDIS_URL }}
+            --set-env-vars \
+              NODE_ENV=production \
+              REDIS_URL=${{ secrets.REDIS_URL }} \
+              DATABASE_URL=${{ secrets.DATABASE_URL }} \
+              JWT_SECRET=${{ secrets.JWT_SECRET }}
 
       - name: Run production health check
-        run: curl -f https://your-production-url.com/health || exit 1
+        run: curl -f https://voice-node.nicemushroom-dca5e876.centralindia.azurecontainerapps.io/health || exit 1
 
       - name: Notify deployment success
         if: success()
