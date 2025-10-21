@@ -1,4 +1,4 @@
-name: Production CI/CD Pipeline - Updated Registry
+name: Production CI/CD Pipeline
 # AI Voice Agent BackEnd - Enterprise GitHub to Azure Deployment
 
 on:
@@ -11,12 +11,11 @@ on:
       environment:
         description: 'Deployment environment'
         required: true
-        default: 'staging'
+        default: 'production'
         type: choice
         options:
           - staging
           - production
-          - rollback
 
 permissions:
   actions: read
@@ -31,9 +30,9 @@ env:
   PYTHON_APP_NAME: voice-python
 
 jobs:
-  # =====================================================================
-  # BUILD AND TEST
-  # =====================================================================
+  # ===============================================================
+  # BUILD & TEST
+  # ===============================================================
   build-and-test:
     runs-on: ubuntu-latest
     strategy:
@@ -86,9 +85,9 @@ jobs:
           python -m pytest tests/ || echo "No tests configured yet"
           python -m flake8 app/ || echo "No linting configured yet"
 
-  # =====================================================================
-  # SECURITY SCAN (Trivy)
-  # =====================================================================
+  # ===============================================================
+  # SECURITY SCAN
+  # ===============================================================
   security-scan:
     runs-on: ubuntu-latest
     needs: build-and-test
@@ -106,123 +105,65 @@ jobs:
           ignore-unfixed: true
           severity: 'CRITICAL,HIGH'
 
-  # =====================================================================
-  # BUILD AND PUSH DOCKER IMAGES
-  # =====================================================================
+  # ===============================================================
+  # BUILD & PUSH TO ACR
+  # ===============================================================
   build-and-push:
     runs-on: ubuntu-latest
     needs: [build-and-test, security-scan]
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      
-    - name: Azure Login
-      uses: azure/login@v1
-      with:
-        creds: ${{ secrets.AZURE_CREDENTIALS }}
-        
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-
-    - name: Login to Azure Container Registry (OIDC token)
-      run: |
-        ACR=${{ env.AZURE_CONTAINER_REGISTRY }}
-        TOKEN=$(az acr login --name $ACR --expose-token --output tsv --query accessToken)
-        echo $TOKEN | docker login $ACR.azurecr.io -u 00000000-0000-0000-0000-000000000000 --password-stdin
-      
-    - name: Extract metadata
-      id: meta
-      uses: docker/metadata-action@v5
-      with:
-        images: |
-          ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}
-          ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}
-        tags: |
-          type=ref,event=branch
-          type=ref,event=pr
-          type=sha,prefix={{branch}}-
-          type=raw,value=latest,enable={{is_default_branch}}
-          
-    - name: Build and push Node.js image
-      uses: docker/build-push-action@v5
-      with:
-        context: ./backend-node-realtime
-        file: ./backend-node-realtime/Dockerfile.prod
-        push: true
-        tags: ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}:${{ github.sha }}
-        labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
-        
-    - name: Build and push Python image
-      uses: docker/build-push-action@v5
-      with:
-        context: ./backend-python-orchestrator
-        file: ./backend-python-orchestrator/Dockerfile.prod
-        push: true
-        tags: ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}:${{ github.sha }}
-        labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
-
-  # =====================================================================
-  # DEPLOY TO STAGING
-  # =====================================================================
-  deploy-staging:
-    runs-on: ubuntu-latest
-    needs: build-and-push
-    if: false  # Disable staging since you don't have staging environment
-    environment: staging
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
+      
       - name: Azure Login
-        uses: azure/login@v1
+        uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
+        
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Deploy Node.js to staging
+      - name: Login to Azure Container Registry
         run: |
-          az containerapp update \
-            --resource-group ${{ env.RESOURCE_GROUP }} \
-            --name ${{ env.NODE_APP_NAME }}-staging \
-            --image ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}:${{ github.sha }} \
-            --set-env-vars NODE_ENV=staging REDIS_URL=${{ secrets.REDIS_URL }}
+          ACR=${{ env.AZURE_CONTAINER_REGISTRY }}
+          TOKEN=$(az acr login --name $ACR --expose-token --output tsv --query accessToken)
+          echo $TOKEN | docker login $ACR.azurecr.io -u 00000000-0000-0000-0000-000000000000 --password-stdin
 
-      - name: Deploy Python to staging
-        run: |
-          az containerapp update \
-            --resource-group ${{ env.RESOURCE_GROUP }} \
-            --name ${{ env.PYTHON_APP_NAME }}-staging \
-            --image ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}:${{ github.sha }} \
-            --set-env-vars NODE_ENV=staging REDIS_URL=${{ secrets.REDIS_URL }}
+      - name: Build & Push Node.js image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend-node-realtime
+          file: ./backend-node-realtime/Dockerfile.prod
+          push: true
+          tags: ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}:${{ github.sha }}
 
-      - name: Run staging health check
-        run: curl -f https://voice-node-staging.centralindia.azurecontainerapps.io/health || exit 1
+      - name: Build & Push Python image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend-python-orchestrator
+          file: ./backend-python-orchestrator/Dockerfile.prod
+          push: true
+          tags: ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}:${{ github.sha }}
 
-  # =====================================================================
-  # DEPLOY TO PRODUCTION
-  # =====================================================================
+  # ===============================================================
+  # DEPLOY TO PRODUCTION (MAIN)
+  # ===============================================================
   deploy-production:
     runs-on: ubuntu-latest
     needs: [build-and-push]
     if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'production')
-    # environment: production  # Commented out since you don't have production environment
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Azure Login
-        uses: azure/login@v1
+        uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Deploy Node.js to production (dev environment)
+      - name: Deploy Node.js to production
         run: |
           az containerapp update \
             --resource-group ${{ env.RESOURCE_GROUP }} \
@@ -230,15 +171,14 @@ jobs:
             --image ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.NODE_APP_NAME }}:${{ github.sha }} \
             --set-env-vars \
               NODE_ENV=production \
-              REDIS_URL=${{ secrets.REDIS_URL }} \
               DATABASE_URL=${{ secrets.DATABASE_URL }} \
               JWT_SECRET=${{ secrets.JWT_SECRET }} \
-              VOICE_PROVIDER=${{ secrets.VOICE_PROVIDER }} \
               EXOTEL_SID=${{ secrets.EXOTEL_SID }} \
               EXOTEL_TOKEN=${{ secrets.EXOTEL_TOKEN }} \
-              EXOTEL_VIRTUAL_NUMBER=${{ secrets.EXOTEL_VIRTUAL_NUMBER }}
+              EXOTEL_VIRTUAL_NUMBER=${{ secrets.EXOTEL_VIRTUAL_NUMBER }} \
+              VOICE_PROVIDER=${{ secrets.VOICE_PROVIDER }}
 
-      - name: Deploy Python to production (dev environment)
+      - name: Deploy Python to production
         run: |
           az containerapp update \
             --resource-group ${{ env.RESOURCE_GROUP }} \
@@ -246,13 +186,16 @@ jobs:
             --image ${{ env.AZURE_CONTAINER_REGISTRY }}.azurecr.io/${{ env.PYTHON_APP_NAME }}:${{ github.sha }} \
             --set-env-vars \
               NODE_ENV=production \
-              REDIS_URL=${{ secrets.REDIS_URL }} \
               DATABASE_URL=${{ secrets.DATABASE_URL }} \
-              JWT_SECRET=${{ secrets.JWT_SECRET }}
+              JWT_SECRET=${{ secrets.JWT_SECRET }} \
+              LANGCHAIN_API_KEY=${{ secrets.LANGCHAIN_API_KEY }}
 
-      - name: Run production health check
+      - name: Verify Node.js health
         run: curl -f https://voice-node.nicemushroom-dca5e876.centralindia.azurecontainerapps.io/health || exit 1
 
-      - name: Notify deployment success
+      - name: Verify Python health
+        run: curl -f https://voice-python.nicemushroom-dca5e876.centralindia.azurecontainerapps.io/health || exit 1
+
+      - name: Notify success
         if: success()
-        run: echo "✅ Production deployment completed successfully!"
+        run: echo "✅ Both Node.js and Python services deployed successfully!"
